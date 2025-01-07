@@ -15,6 +15,7 @@ public class AngelMovement : MonoBehaviour
     private Animator myAnim;
     bool animationLocked = false; // playing animation and can't move
     bool flyingLocked = false; // started flying so won't change animation for a moment
+    bool flyingDirLocked = false; // won't change flying direction for a bit
     string lastState = "idle";
 
     public delegate void OnClose(GameObject obj);
@@ -107,7 +108,7 @@ public class AngelMovement : MonoBehaviour
     }
 
     private void updateVelocityAndAnim(Vector3 diff) {
-        lastFewVelocity = lastFewVelocity * 0.96f + diff * 0.04f;
+        lastFewVelocity = lastFewVelocity * 0.975f + diff * 0.025f;
         float xVel = lastFewVelocity.x;
         float flyAngle;
         if (Mathf.Abs(xVel) < 0.0001f)
@@ -138,8 +139,6 @@ public class AngelMovement : MonoBehaviour
             {
                 SwitchState("idle");
             }
-        } else if (file == null) {
-            SwitchState("idle");
         } else if (lastFewVelocity.y < 0) {
             // flying down (I think)
             if (flyAngleLeftRight < 0)
@@ -155,7 +154,14 @@ public class AngelMovement : MonoBehaviour
                 currentRotation.z = (flyAngleLeftRight - 1.57f) * 25f;
                 fileOffset = new Vector3(-0.05f, 0, 0);
             }
-            SwitchState("flyup");
+            if (file == null)
+            {
+                SwitchState("flyup");
+            }
+            else
+            {
+                SwitchState("flyupfile");
+            }
         } else if (lastFewVelocity.y > 0) {
             // flying up (I think)
             if (flyAngleLeftRight < 0)
@@ -170,7 +176,13 @@ public class AngelMovement : MonoBehaviour
                 currentRotation.z = (flyAngleLeftRight - 1.57f) * 25f;
                 fileOffset = new Vector3(-0.065f, 0.066f, 0);
             }
-            SwitchState("flydown");
+            if (file == null)
+            {
+                SwitchState("flydown");
+            } else
+            {
+                SwitchState("flydownfile");
+            }
         }
         transform.eulerAngles = currentRotation;
 
@@ -183,6 +195,9 @@ public class AngelMovement : MonoBehaviour
             return;
         }
         if (flyingLocked && nextState == "bubble")
+        {
+            return;
+        } else if (flyingDirLocked && (nextState == "flyupfile" || nextState == "flydownfile" || nextState == "flyup" || nextState == "flydown"))
         {
             return;
         }
@@ -198,20 +213,45 @@ public class AngelMovement : MonoBehaviour
             case "idle":
                 myAnim.Play("ang_idle");
                 break;
-            case "flyup":
-    			myAnim.Play("ang_fly_up");
+            case "flyupfile":
+                myAnim.Play("ang_fly_up");
                 if (lastState != nextState)
                 {
                     flyingLocked = true;
-                    Invoke("unlockFlying", 1f);
+                    flyingDirLocked = true;
+                    Invoke("unlockFlying", 1.1f);
+                    Invoke("unlockFlyingDir", 0.7f);
+                }
+                break;
+            case "flyup":
+                myAnim.Play("ang_fly_3");
+                if (lastState != nextState)
+                {
+                    flyingLocked = true;
+                    flyingDirLocked = true;
+                    Invoke("unlockFlying", 1.1f);
+                    Invoke("unlockFlyingDir", 0.7f);
+                }
+                break;
+            case "flydownfile":
+                myAnim.Play("ang_fly_down");
+
+                if (lastState != nextState)
+                {
+                    flyingLocked = true;
+                    flyingDirLocked = true;
+                    Invoke("unlockFlying", 1.1f);
+                    Invoke("unlockFlyingDir", 0.7f);
                 }
                 break;
             case "flydown":
-    			myAnim.Play("ang_fly_down");
+                myAnim.Play("ang_fly_4");
                 if (lastState != nextState)
                 {
                     flyingLocked = true;
-                    Invoke("unlockFlying", 1f);
+                    flyingDirLocked = true;
+                    Invoke("unlockFlying", 1.1f);
+                    Invoke("unlockFlyingDir", 0.7f);
                 }
                 break;
             case "slap":
@@ -237,7 +277,11 @@ public class AngelMovement : MonoBehaviour
     private void unlockFlying()
     {
         flyingLocked = false;
+    }
 
+    private void unlockFlyingDir()
+    {
+        flyingDirLocked = false;
     }
     public void unlockAnimation()
     {
