@@ -33,6 +33,14 @@ public class AngelMovement : MonoBehaviour
         Popup.onClose += ClosePopup;
     }
 
+    void OnDestroy()
+    {
+        DraggableItem.onPickUp -= PickUpFile;
+        DraggableItem.onDrop -= DropFile;
+
+        Popup.onClose -= ClosePopup;
+    }
+
     void FixedUpdate()
     {
     	// Get the mouse position in screen coordinates
@@ -204,6 +212,7 @@ public class AngelMovement : MonoBehaviour
         }
 
         if (myAnim == null) {
+    	    myAnim = GetComponent<Animator>();
             Debug.Log("ANIMATOR NULL");
         }
         switch (nextState)

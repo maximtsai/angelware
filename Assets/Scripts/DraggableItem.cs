@@ -1,11 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+using UnityEditor.SearchService;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 public class DraggableItem : MonoBehaviour
 {
-    public GameObject gameStateManager;
+    public GameStateManager gameStateManager;
     // Vector3 mousePositionOffset;
     public int folderIdx;
     private DropFolder currentDropArea;
@@ -49,7 +50,7 @@ public class DraggableItem : MonoBehaviour
             {
                 if (gameStateManager != null)
                 {
-                    gameStateManager.GetComponent<GameStateManager>().IncreaseFileDropped();
+                    gameStateManager.IncreaseFileDropped();
                 }
                 else
                 {
@@ -60,7 +61,7 @@ public class DraggableItem : MonoBehaviour
             else
             {
                 StartCoroutine(InterpolateOverTime(transform.position, startPos, 0.36f));
-                gameStateManager.GetComponent<GameStateManager>().PlayErrorSound();
+                gameStateManager.PlayErrorSound();
             }
         } else
         {
@@ -115,6 +116,7 @@ public class DraggableItem : MonoBehaviour
     void Start()
     {
         startPos = transform.position;
+        gameStateManager = GameObject.FindObjectOfType<GameStateManager>();
     }
 
     // Update is called once per frame
