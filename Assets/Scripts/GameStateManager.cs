@@ -50,6 +50,7 @@ public class GameStateManager : MonoBehaviour
 
     private bool movingLeft = false;
     private bool gameOverTriggered = false;
+    private bool playerWin = false;
 
     void Start()
     {
@@ -113,7 +114,7 @@ public class GameStateManager : MonoBehaviour
             elapsedTime += Time.deltaTime;
             yield return null;
         }
-        SceneManager.LoadScene(scene);
+        if (!playerWin) SceneManager.LoadScene(scene);
     }
 
     private IEnumerator InterpolateOverTime(GameObject obj, Vector3 from, Vector3 to, float time)
@@ -155,6 +156,7 @@ public class GameStateManager : MonoBehaviour
         {
             // trigger win condition
             Debug.Log("You win!");
+            playerWin = true;
             angel.GetComponent<AngelMovement>().celebrateWin();
             timer.SetWon(); // so it doesn't trigger a lose. too much effort to do the same on the firewall
             bells.SetActive(true);
