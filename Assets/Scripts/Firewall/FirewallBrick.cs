@@ -81,11 +81,12 @@ public class FirewallBrick : MonoBehaviour
                 PlayHammerAnim();
                 break;
             case HealthState.State2:
-                healthState = HealthState.State1;
+                healthState = HealthState.State0;
                 PlayHammerAnim();
                 break;
             case HealthState.Destroyed:
-                // do nothing, can't be repaired
+                healthState = HealthState.State0;
+                PlayHammerAnim();
                 break;
         }
         SetAppearance();
@@ -102,6 +103,7 @@ public class FirewallBrick : MonoBehaviour
     }
 
     void SetAppearance() {
+        GetComponent<SpriteRenderer>().enabled = true;
         switch (healthState) {
             case HealthState.State0:
                 switch (brickType) {
